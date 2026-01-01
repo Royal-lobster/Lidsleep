@@ -18,6 +18,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var monitorTimer: Timer?
     var isEnabled = true
     var lastState = ""
+    var infoWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Create menu bar item
@@ -40,21 +41,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func setupMenu() {
         let menu = NSMenu()
 
-        let statusMenuItem = NSMenuItem(title: "LidSleep Active", action: nil, keyEquivalent: "")
+        let statusMenuItem = NSMenuItem(title: "LidSleep", action: nil, keyEquivalent: "")
         statusMenuItem.isEnabled = false
         menu.addItem(statusMenuItem)
 
         menu.addItem(NSMenuItem.separator())
 
         let enabledItem = NSMenuItem(
-            title: isEnabled ? "✓ Enabled" : "Disabled",
+            title: "Enabled",
             action: #selector(toggleEnabled),
             keyEquivalent: "e"
         )
         enabledItem.target = self
+        enabledItem.state = isEnabled ? .on : .off
         menu.addItem(enabledItem)
-
-        menu.addItem(NSMenuItem.separator())
 
         let loginItem = NSMenuItem(
             title: "Launch at Login",
@@ -62,7 +62,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             keyEquivalent: "l"
         )
         loginItem.target = self
-        loginItem.state = isLoginItemEnabled() ? NSControl.StateValue.on : NSControl.StateValue.off
+        loginItem.state = isLoginItemEnabled() ? .on : .off
         menu.addItem(loginItem)
 
         menu.addItem(NSMenuItem.separator())
@@ -73,6 +73,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(statusItem2)
 
         menu.addItem(NSMenuItem.separator())
+
+        let infoItem = NSMenuItem(title: "About LidSleep...", action: #selector(showInfo), keyEquivalent: "i")
+        infoItem.target = self
+        menu.addItem(infoItem)
 
         let quitItem = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
@@ -86,7 +90,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Update enabled/disabled state
         if let enabledItem = menu.items.first(where: { $0.action == #selector(toggleEnabled) }) {
-            enabledItem.title = isEnabled ? "✓ Enabled" : "Disabled"
+            enabledItem.state = isEnabled ? .on : .off
         }
 
         // Update status
@@ -96,7 +100,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Update login item
         if let loginItem = menu.items.first(where: { $0.action == #selector(toggleLoginItem) }) {
-            loginItem.state = isLoginItemEnabled() ? NSControl.StateValue.on : NSControl.StateValue.off
+            loginItem.state = isLoginItemEnabled() ? .on : .off
         }
     }
 
@@ -195,6 +199,103 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             .appendingPathComponent("Library/LaunchAgents/com.user.lidsleep.plist")
 
         try? FileManager.default.removeItem(at: plistPath)
+    }
+
+    @objc func showInfo() {
+        // If window already exists, just bring it to front
+        if let window = infoWindow, window.isVisible {
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            return
+        }
+
+        // Create new info window
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 480, height: 400),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "About LidSleep"
+        window.center()
+        window.isReleasedWhenClosed = false
+
+        // Create content view
+        let contentView = NSView(frame: window.contentView!.bounds)
+        contentView.wantsLayer = true
+
+        // App icon
+        let iconView = NSImageView(frame: NSRect(x: 190, y: 310, width: 100, height: 100))
+        // Try to load custom icon from bundle, fallback to system icon
+        if let appIcon = NSImage(named: "lid-sleep") {
+            iconView.image = appIcon
+        } else {
+            iconView.image = NSImage(systemSymbolName: "moon.circle.fill", accessibilityDescription: "LidSleep")
+            iconView.contentTintColor = .systemBlue
+        }
+        iconView.imageScaling = .scaleProportionallyUpOrDown
+        contentView.addSubview(iconView)
+
+        // Title
+        let titleLabel = NSTextField(labelWithString: "LidSleep")
+        titleLabel.font = NSFont.systemFont(ofSize: 28, weight: .bold)
+        titleLabel.alignment = .center
+        titleLabel.frame = NSRect(x: 20, y: 270, width: 440, height: 35)
+        contentView.addSubview(titleLabel)
+
+        // Version
+        let versionLabel = NSTextField(labelWithString: "Version 2.0.0")
+        versionLabel.font = NSFont.systemFont(ofSize: 12, weight: .regular)
+        versionLabel.textColor = .secondaryLabelColor
+        versionLabel.alignment = .center
+        versionLabel.frame = NSRect(x: 20, y: 250, width: 440, height: 16)
+        contentView.addSubview(versionLabel)
+
+        // Description with scroll view
+        let descriptionText = """
+        LidSleep automatically puts your MacBook to sleep when you close the lid, \
+        even when connected to an external display.
+
+        The Problem:
+        • macOS normally keeps your Mac awake with the lid closed when connected \
+        to an external monitor
+        • This can drain battery and cause overheating if you forget it's on
+
+        The Solution:
+        • LidSleep monitors your lid state in real-time
+        • When the lid closes, it immediately puts your Mac to sleep
+        • Works seamlessly in the background as a menu bar utility
+
+        Enable or disable monitoring from the menu bar icon at any time.
+        """
+
+        let scrollView = NSScrollView(frame: NSRect(x: 20, y: 20, width: 440, height: 220))
+        scrollView.hasVerticalScroller = true
+        scrollView.hasHorizontalScroller = false
+        scrollView.autohidesScrollers = true
+        scrollView.borderType = .noBorder
+
+        let textView = NSTextView(frame: NSRect(x: 0, y: 0, width: 420, height: 0))
+        textView.string = descriptionText
+        textView.isEditable = false
+        textView.isSelectable = true
+        textView.font = NSFont.systemFont(ofSize: 13)
+        textView.textColor = .labelColor
+        textView.backgroundColor = .clear
+        textView.textContainerInset = NSSize(width: 10, height: 10)
+        textView.textContainer?.lineFragmentPadding = 0
+
+        // Make text view size to content
+        textView.sizeToFit()
+
+        scrollView.documentView = textView
+        contentView.addSubview(scrollView)
+
+        window.contentView = contentView
+        self.infoWindow = window
+
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
     }
 
     @objc func quitApp() {

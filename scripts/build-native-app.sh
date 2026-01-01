@@ -37,6 +37,14 @@ mkdir -p "$APP_BUNDLE/Contents/Resources"
 # Copy Info.plist
 cp "$SOURCE_DIR/Info.plist" "$APP_BUNDLE/Contents/Info.plist"
 
+# Copy app icon
+if [ -f "assets/lid-sleep.icns" ]; then
+    cp "assets/lid-sleep.icns" "$APP_BUNDLE/Contents/Resources/"
+    echo -e "${GREEN}✅ App icon copied${NC}"
+else
+    echo -e "${YELLOW}⚠️  App icon not found at assets/lid-sleep.icns${NC}"
+fi
+
 # Compile Swift code for both architectures (Universal Binary)
 echo -e "${BLUE}🏗️  Building universal binary...${NC}"
 
@@ -75,9 +83,28 @@ lipo -info "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 # Create PkgInfo
 echo -n "APPL????" > "$APP_BUNDLE/Contents/PkgInfo"
 
+# Code sign the app
+echo -e "${BLUE}✍️  Signing the application...${NC}"
+codesign --force --deep --sign - "$APP_BUNDLE"
+echo -e "${GREEN}✅ App signed successfully${NC}"
+
+# Verify the signing
+codesign --verify --verbose "$APP_BUNDLE" && echo -e "${GREEN}✅ Signature verified${NC}"
+
 echo -e "${GREEN}✅ App bundle created: $APP_BUNDLE${NC}"
 echo -e "${BLUE}📱 You can now run the app:${NC}"
 echo -e "   open $APP_BUNDLE"
+
+# Check if create-dmg is installed
+if ! command -v create-dmg &> /dev/null; then
+    echo -e "${YELLOW}⚠️  create-dmg not found. Installing via Homebrew...${NC}"
+    if ! command -v brew &> /dev/null; then
+        echo -e "${YELLOW}⚠️  Homebrew not found. Please install it from https://brew.sh${NC}"
+        echo "Then run: brew install create-dmg"
+        exit 1
+    fi
+    brew install create-dmg
+fi
 
 # Create DMG
 echo -e "${BLUE}📦 Creating DMG installer...${NC}"
@@ -88,26 +115,31 @@ DMG_PATH="$BUILD_DIR/$DMG_NAME.dmg"
 # Remove old DMG if exists
 rm -f "$DMG_PATH"
 
-# Create temporary directory for DMG contents
-TMP_DMG_DIR="$BUILD_DIR/dmg_contents"
-rm -rf "$TMP_DMG_DIR"
-mkdir -p "$TMP_DMG_DIR"
+# Build create-dmg command with optional parameters
+CREATE_DMG_OPTS=(
+    --volname "$APP_NAME"
+    --volicon "assets/lid-sleep.icns"
+    --window-pos 200 120
+    --window-size 640 380
+    --icon-size 100
+    --icon "$APP_NAME.app" 160 185
+    --hide-extension "$APP_NAME.app"
+    --app-drop-link 480 185
+)
 
-# Copy app to temporary directory
-cp -R "$APP_BUNDLE" "$TMP_DMG_DIR/"
-
-# Create Applications symlink
-ln -s /Applications "$TMP_DMG_DIR/Applications"
+# Add background if it exists
+if [ -f "assets/dmg-background.png" ]; then
+    CREATE_DMG_OPTS+=(--background "assets/dmg-background.png")
+    echo -e "${GREEN}✅ Using DMG background${NC}"
+fi
 
 # Create the DMG
-hdiutil create -volname "$APP_NAME" \
-    -srcfolder "$TMP_DMG_DIR" \
-    -ov \
-    -format UDZO \
-    "$DMG_PATH"
+create-dmg "${CREATE_DMG_OPTS[@]}" "$DMG_PATH" "$APP_BUNDLE" || true
 
-# Clean up
-rm -rf "$TMP_DMG_DIR"
-
-echo -e "${GREEN}✅ DMG created: $DMG_PATH${NC}"
-echo -e "${GREEN}🎉 Build complete!${NC}"
+# create-dmg returns non-zero even on success sometimes, so check if file exists
+if [ -f "$DMG_PATH" ]; then
+    echo -e "${GREEN}✅ DMG created: $DMG_PATH${NC}"
+    echo -e "${GREEN}🎉 Build complete!${NC}"
+else
+    echo -e "${YELLOW}⚠️  DMG creation may have issues. Check the output above.${NC}"
+fi
