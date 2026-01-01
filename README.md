@@ -48,36 +48,38 @@ Universal binary for Apple Silicon & Intel • Menu bar app • Minimal & lightw
 - **Status** - Shows current lid state
 - **Quit** - Exit the application (⌘Q)
 
-## How It Works
+## ⚙️ How It Works
 
 LidSleep monitors your Mac's clamshell state every 2 seconds:
 - When the lid is **open** → Normal monitoring continues
 - When the lid is **closed** → Mac immediately goes to sleep
 
 The app uses macOS's native `ioreg` command to check the `AppleClamshellState` and `pmset sleepnow` to put the Mac to sleep.
-Launch LidSleep from Applications
-2. Look for the moon icon (🌙) in your menu bar
-3. Toggle "Launch at Login" to start automatically
-4. Use "Enabled" to turn the service on/off
 
-## ⚙️ Building
+**Requirements:** macOS 12.0+ • Apple Silicon or Intel
 
-Prerequisites:
+## 🔧 Building
+
+### Prerequisites
 - Xcode Command Line Tools
 - Swift compiler (comes with Xcode Command Line Tools)
 
-Build command:
+### Build Command
 ```bash
 chmod +x scripts/build-native-app.sh
 ./scripts/build-native-app.sh
 ```
-The app monitors your Mac's clamshell state every 2 seconds. When the lid closes, it immediately puts your Mac to sleep using native macOS commands.
 
-**Requirements:** macOS 12.0+ • Apple Silicon or Intel
+The script compiles a universal binary for both Apple Silicon and Intel architectures and creates a DMG installer.
 
-## 🔧 Remove log file: `rm /tmp/lid_sleep.log`
+## 🗑️ Uninstall
 
-## Troubleshooting
+```bash
+rm -rf /Applications/LidSleep.app
+rm ~/Library/LaunchAgents/com.user.lidsleep.plist  # if launch at login was enabled
+```
+
+## 🐛 Troubleshooting
 
 **App won't open:**
 - Remove quarantine attribute: `xattr -cr /Applications/LidSleep.app`
@@ -85,29 +87,17 @@ The app monitors your Mac's clamshell state every 2 seconds. When the lid closes
 **Not putting Mac to sleep:**
 - Check if the app is enabled (should show "✓ Enabled" in menu)
 - Check the log file at `/tmp/lid_sleep.log`
+- View logs in real-time: `tail -f /tmp/lid_sleep.log`
 
 **Rosetta prompt appearing:**
 - This should not happen with version 2.0.0+. The app is now a universal binary.
 - Verify architecture: `lipo -info /Applications/LidSleep.app/Contents/MacOS/LidSleep`
 - Should show: `Architectures in the fat file: ... are: x86_64 arm64`
 
-## Version History
+**Clear log file:**
 ```bash
-./scripts/build-native-app.sh
+rm /tmp/lid_sleep.log
 ```
-
-Requires Xcode Command Line Tools. The script compiles a universal binary for both architectures and creates a DMG installer.
-
-## 🗑️```bash
-rm -rf /Applications/LidSleep.app
-rm ~/Library/LaunchAgents/com.user.lidsleep.plist  # if launch at login was enabled
-```
-
-## 🐛 Troubleshooting
-
-**App won't open?** Run: `xattr -cr /Applications/LidSleep.app`
-
-**Not sleeping?** Check if enabled in menu • View logs: `tail -f /tmp/lid_sleep.log`
 
 ---
 
