@@ -12,92 +12,112 @@ Universal binary for Apple Silicon & Intel • Menu bar app • Minimal & lightw
 
 ## ✨ Features
 
-- **Native Apple Silicon & Intel Support** - Universal binary runs natively on both architectures
-- **Menu Bar Interface** - Clean, simple menu bar app with moon icon
-- **Real-time Status** - See current lid state in the menu
-- **Launch at Login** - Automatically start when you log in
-- **Enable/Disable Toggle** - Turn the service on or off without quitting
+- **Native Support** - Works perfectly on M1/M2/M3 Macs and Intel Macs.
+- **Menu Bar App** - Lives quietly in your menu bar (look for the moon 🌙).
+- **Simple Control** - Turn it on/off with two clicks.
+- **Launch at Login** - Set it and forget it.
 
-## 📦 Installation
+---
 
-### Option 1: DMG Installer (Recommended)
-1. Download `LidSleep-2.0.0.dmg` from the releases
-2. Open the DMG file
-3. Drag `LidSleep.app` to your Applications folder
-4. Launch LidSleep from Applications
-5. The app will appear in your menu bar with a moon icon 🌙
+## 📥 Download & Install
 
-### Option 2: Build from Source
-```bash
-./scripts/build-native-app.sh
-```
+### 1. Download the App
+Go to the **Releases** page on the right and download the latest `LidSleep.dmg` file.
 
-## 🚀 Usage
+### 2. Install
+1. Open the downloaded `.dmg` file.
+2. Drag the **LidSleep** app into the **Applications** folder.
 
-1. **Launch the App** - Double-click LidSleep.app or launch from Applications
-2. **Menu Bar Icon** - Look for the moon icon (🌙) in your menu bar
-3. **Configure Launch at Login** - Click the menu bar icon → "Launch at Login" to enable/disable
-4. **Enable/Disable** - Click "Enabled" in the menu to toggle the service
-5. **Monitor Status** - The menu shows the current lid state (Lid Open/Lid Closed)
+### 3. ⚠️ First Launch (Important!)
+Because this is a free, open-source app and not on the App Store, macOS will show a security warning when you first open it. **This is normal.**
 
-### Menu Options
+**How to open the app:**
 
-- **LidSleep Active** - Status indicator
-- **✓ Enabled / Disabled** - Toggle the lid monitoring (⌘E)
-- **Launch at Login** - Enable/disable auto-start (⌘L)
-- **Status** - Shows current lid state
-- **Quit** - Exit the application (⌘Q)
+1. Double-click **LidSleep** in your Applications folder.
+2. You will see a warning: *"LidSleep can't be opened because it is from an unidentified developer."* Click **OK**.
+3. Open **System Settings** (or System Preferences).
+4. Go to **Privacy & Security**.
+5. Scroll down to the **Security** section.
+6. You will see a message: *"LidSleep was blocked from use..."*
+7. Click the **Open Anyway** button.
+8. Click **Open** in the final confirmation dialog.
 
-## ⚙️ How It Works
+> **Note:** You only have to do this once! After that, the app will open normally.
 
-LidSleep monitors your Mac's clamshell state every 2 seconds:
-- When the lid is **open** → Normal monitoring continues
-- When the lid is **closed** → Mac immediately goes to sleep
+---
 
-The app uses macOS's native `ioreg` command to check the `AppleClamshellState` and `pmset sleepnow` to put the Mac to sleep.
+## 🚀 Quick Start
 
-**Requirements:** macOS 12.0+ • Apple Silicon or Intel
+1. **Launch the App**: Open LidSleep from your Applications folder.
+2. **Check the Menu Bar**: You'll see a small moon icon (🌙) appear in the top right of your screen.
+3. **That's it!** The app is now running.
 
-## 🔧 Building
+**Optional Settings:**
+Click the moon icon 🌙 to see options:
+- **Launch at Login**: Click this if you want LidSleep to start automatically when you restart your Mac.
+- **Enabled**: Click this to temporarily turn off the sleep feature without quitting the app.
+
+---
+
+## ❓ How It Works
+
+Normally, if you have an external monitor connected and you close your MacBook's lid, macOS keeps the computer awake (Clamshell Mode).
+
+**LidSleep changes this:**
+- It checks every few seconds to see if your lid is closed.
+- If the lid is closed, it forces the Mac to sleep immediately, even with a monitor connected.
+
+---
+
+## 🗑️ Uninstalling
+
+If you want to remove the app:
+
+1. Click the moon icon 🌙 and uncheck **Launch at Login** (if it's checked).
+2. Click **Quit**.
+3. Drag **LidSleep** from your Applications folder to the Trash.
+
+---
+
+## 🛠️ For Developers & Advanced Users
+
+<details>
+<summary><strong>Build from Source</strong></summary>
 
 ### Prerequisites
 - Xcode Command Line Tools
-- Swift compiler (comes with Xcode Command Line Tools)
 
 ### Build Command
 ```bash
 chmod +x scripts/build-native-app.sh
 ./scripts/build-native-app.sh
 ```
+</details>
 
-The script compiles a universal binary for both Apple Silicon and Intel architectures and creates a DMG installer.
-
-## 🗑️ Uninstall
+<details>
+<summary><strong>Manual Uninstall (Terminal)</strong></summary>
 
 ```bash
 rm -rf /Applications/LidSleep.app
-rm ~/Library/LaunchAgents/com.user.lidsleep.plist  # if launch at login was enabled
+rm ~/Library/LaunchAgents/com.user.lidsleep.plist
 ```
+</details>
 
-## 🐛 Troubleshooting
+<details>
+<summary><strong>Troubleshooting & Logs</strong></summary>
 
-**App won't open:**
-- Remove quarantine attribute: `xattr -cr /Applications/LidSleep.app`
-
-**Not putting Mac to sleep:**
-- Check if the app is enabled (should show "✓ Enabled" in menu)
-- Check the log file at `/tmp/lid_sleep.log`
-- View logs in real-time: `tail -f /tmp/lid_sleep.log`
-
-**Rosetta prompt appearing:**
-- This should not happen with version 2.0.0+. The app is now a universal binary.
-- Verify architecture: `lipo -info /Applications/LidSleep.app/Contents/MacOS/LidSleep`
-- Should show: `Architectures in the fat file: ... are: x86_64 arm64`
-
-**Clear log file:**
+**App won't open (Quarantine fix):**
 ```bash
-rm /tmp/lid_sleep.log
+xattr -cr /Applications/LidSleep.app
 ```
+
+**Debug Logs:**
+The app logs activity to `/tmp/lid_sleep.log`.
+View live logs:
+```bash
+tail -f /tmp/lid_sleep.log
+```
+</details>
 
 ---
 
