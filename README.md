@@ -1,17 +1,24 @@
-# LidSleep - Native macOS App
+<div align="center">
 
-A native macOS utility that automatically puts your Mac to sleep when you close the lid while connected to an external display.
+# 🌙 LidSleep
 
-## Features
+**A native macOS utility that automatically puts your Mac to sleep when you close the lid while connected to an external display.**
 
-- ✨ **Native Apple Silicon & Intel Support** - Universal binary runs natively on both architectures (no Rosetta required)
-- 🎨 **Menu Bar Interface** - Clean, simple menu bar app with moon icon
-- 🔄 **Real-time Status** - See current lid state (Open/Closed) in the menu
-- 🚀 **Launch at Login** - Automatically start when you log in (toggle in menu)
-- ⚙️ **Enable/Disable** - Easily turn the service on or off without quitting
-- 📊 **System Integration** - Works seamlessly with macOS power management
+Universal binary for Apple Silicon & Intel • Menu bar app • Minimal & lightweight
 
-## Installation
+</div>
+
+---
+
+## ✨ Features
+
+- **Native Apple Silicon & Intel Support** - Universal binary runs natively on both architectures
+- **Menu Bar Interface** - Clean, simple menu bar app with moon icon
+- **Real-time Status** - See current lid state in the menu
+- **Launch at Login** - Automatically start when you log in
+- **Enable/Disable Toggle** - Turn the service on or off without quitting
+
+## 📦 Installation
 
 ### Option 1: DMG Installer (Recommended)
 1. Download `LidSleep-2.0.0.dmg` from the releases
@@ -25,30 +32,7 @@ A native macOS utility that automatically puts your Mac to sleep when you close 
 ./scripts/build-native-app.sh
 ```
 
-The built app will be in `build/LidSleep.app` and a DMG will be created at `build/LidSleep-2.0.0.dmg`.
-
-## Project Structure
-
-```
-lid-sleep/
-├── src/                      # Source code
-│   ├── LidSleepApp.swift    # Main application code
-│   └── Info.plist           # App bundle configuration
-├── scripts/                  # Build scripts
-│   └── build-native-app.sh  # Universal binary builder
-├── assets/                   # Resources
-│   ├── lid-sleep.icns       # App icon
-│   └── dmg-background.png   # DMG background
-├── docs/                     # Documentation
-│   └── QUICKSTART.md        # Quick start guide
-├── build/                    # Build outputs (gitignored)
-├── .archive/                 # Legacy scripts (v1.0.0)
-├── README.md
-├── LICENSE
-└── .gitignore
-```
-
-## Usage
+## 🚀 Usage
 
 1. **Launch the App** - Double-click LidSleep.app or launch from Applications
 2. **Menu Bar Icon** - Look for the moon icon (🌙) in your menu bar
@@ -71,21 +55,12 @@ LidSleep monitors your Mac's clamshell state every 2 seconds:
 - When the lid is **closed** → Mac immediately goes to sleep
 
 The app uses macOS's native `ioreg` command to check the `AppleClamshellState` and `pmset sleepnow` to put the Mac to sleep.
+Launch LidSleep from Applications
+2. Look for the moon icon (🌙) in your menu bar
+3. Toggle "Launch at Login" to start automatically
+4. Use "Enabled" to turn the service on/off
 
-## Requirements
-
-- macOS 12.0 (Monterey) or later
-- Works on both Apple Silicon (M1/M2/M3) and Intel Macs
-
-## Technical Details
-
-- **Language**: Swift
-- **Frameworks**: Cocoa, ServiceManagement
-- **Architecture**: Universal Binary (arm64 + x86_64)
-- **UI**: Native macOS Menu Bar App
-- **Background**: Runs as a menu bar utility with minimal resource usage
-
-## Building
+## ⚙️ Building
 
 Prerequisites:
 - Xcode Command Line Tools
@@ -96,26 +71,11 @@ Build command:
 chmod +x scripts/build-native-app.sh
 ./scripts/build-native-app.sh
 ```
+The app monitors your Mac's clamshell state every 2 seconds. When the lid closes, it immediately puts your Mac to sleep using native macOS commands.
 
-The build script:
-1. Compiles the Swift source for both arm64 and x86_64
-2. Creates a universal binary using `lipo`
-3. Packages everything into an app bundle
-4. Creates a distributable DMG installer
+**Requirements:** macOS 12.0+ • Apple Silicon or Intel
 
-## Logs
-
-The app logs its activity to `/tmp/lid_sleep.log`. You can view the log with:
-```bash
-tail -f /tmp/lid_sleep.log
-```
-
-## Uninstalling
-
-1. Quit LidSleep from the menu bar (⌘Q)
-2. Remove from Applications: `rm -rf /Applications/LidSleep.app`
-3. Remove launch agent (if enabled): `rm ~/Library/LaunchAgents/com.user.lidsleep.plist`
-4. Remove log file: `rm /tmp/lid_sleep.log`
+## 🔧 Remove log file: `rm /tmp/lid_sleep.log`
 
 ## Troubleshooting
 
@@ -132,24 +92,27 @@ tail -f /tmp/lid_sleep.log
 - Should show: `Architectures in the fat file: ... are: x86_64 arm64`
 
 ## Version History
+```bash
+./scripts/build-native-app.sh
+```
 
-### 2.0.0 (Current)
-- Native Swift implementation with menu bar UI
-- Universal binary (Apple Silicon + Intel)
-- Built-in launch at login support
-- Real-time status display
-- Enable/disable toggle
-- No Rosetta required!
+Requires Xcode Command Line Tools. The script compiles a universal binary for both architectures and creates a DMG installer.
 
-### 1.0.0 (Legacy)
-- Shell script based
-- Required Rosetta on Apple Silicon
-- No GUI
+## 🗑️```bash
+rm -rf /Applications/LidSleep.app
+rm ~/Library/LaunchAgents/com.user.lidsleep.plist  # if launch at login was enabled
+```
 
-## License
+## 🐛 Troubleshooting
 
-Open source - feel free to modify and distribute.
+**App won't open?** Run: `xattr -cr /Applications/LidSleep.app`
 
-## Author
+**Not sleeping?** Check if enabled in menu • View logs: `tail -f /tmp/lid_sleep.log`
 
-Built with ❤️ for Mac users who want their laptops to sleep when closing the lid with external displays.
+---
+
+<div align="center">
+
+**Built with ❤️ for Mac users who want their laptops to sleep properly**
+
+</div>
